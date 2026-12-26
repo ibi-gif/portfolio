@@ -1,20 +1,11 @@
-import { Reveal } from "@/components/animations/Reveal";
-import { Badge } from "@/components/ui/Badge";
-import { LinkButton } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { GithubIcon } from "@/components/ui/icons";
+import { ProjectScreen } from "@/components/sections/ProjectScreen";
+import { ArrowLeftIcon, ArrowUpRightIcon, GithubIcon } from "@/components/ui/icons";
 import { profile } from "@/data/portfolio";
 import { projects } from "@/data/projects";
-import { ArrowLeft, Bot, Layers, Workflow } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-
-const ICONS = {
-  "rag-system": Bot,
-  "full-stack-web-applications": Layers,
-  "workflow-automations": Workflow,
-};
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
@@ -45,91 +36,83 @@ export default async function ProjectPage({
   const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
 
-  const Icon = ICONS[project.slug as keyof typeof ICONS] ?? Layers;
+  const blocks = [
+    { title: "Overview", body: project.description },
+    ...(project.problem ? [{ title: "Problem", body: project.problem }] : []),
+    ...(project.solution ? [{ title: "Approach", body: project.solution }] : []),
+  ];
 
   return (
-    <article className="py-28 sm:py-36">
-      <Container className="max-w-3xl">
-        <Reveal>
-          <Link
-            href="/#projects"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-accent"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to projects
-          </Link>
-        </Reveal>
+    <article className="section">
+      <div className="wrap" style={{ maxWidth: "60rem" }}>
+        <Link href="/#projects" className="link inline-flex items-center gap-2 font-semibold">
+          <ArrowLeftIcon className="h-4 w-4" />
+          Back to projects
+        </Link>
 
-        <Reveal delay={0.08} className="mt-8 flex items-center gap-4">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border-strong bg-surface-elevated text-accent">
-            <Icon className="h-7 w-7" />
-          </span>
-          <div>
-            <span className="font-mono text-xs uppercase tracking-[0.15em] text-accent">
-              {project.category}
-            </span>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {project.title}
-            </h1>
-          </div>
-        </Reveal>
+        <p className="mt-12 text-sm font-semibold uppercase tracking-[0.14em] text-aqua">
+          {project.category}
+        </p>
+        <h1 className="display mt-3 text-[clamp(3rem,1.5rem+5vw,6.5rem)] text-balance">
+          {project.title}
+        </h1>
+        <p className="mt-5 text-aqua">{project.stack.join(", ")}</p>
 
-        <Reveal delay={0.14} className="mt-8 flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <Badge key={tech}>{tech}</Badge>
-          ))}
-        </Reveal>
-
-        <Reveal delay={0.2} className="mt-10 flex flex-col gap-8">
-          <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-foreground">
-              Overview
-            </h2>
-            <p className="leading-relaxed text-muted">{project.description}</p>
-          </section>
-
-          {project.solution && (
-            <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-foreground">
-                Approach
-              </h2>
-              <p className="leading-relaxed text-muted">{project.solution}</p>
-            </section>
+        <div className="screen mt-12">
+          {project.image ? (
+            <Image
+              src={project.image}
+              alt={`Screenshot of ${project.title}`}
+              width={1280}
+              height={800}
+              sizes="(min-width: 1024px) 60rem, 92vw"
+              className="h-full w-full object-cover object-top"
+            />
+          ) : (
+            <ProjectScreen slug={project.slug} title={project.title} />
           )}
+        </div>
+
+        <div className="mt-14 space-y-10">
+          {blocks.map((block) => (
+            <section key={block.title}>
+              <h2 className="display text-3xl">{block.title}</h2>
+              <p className="mt-3 max-w-[44rem] text-xl leading-relaxed">{block.body}</p>
+            </section>
+          ))}
 
           {project.features && project.features.length > 0 && (
             <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-foreground">
-                Features
-              </h2>
-              <ul className="flex flex-col gap-2">
+              <h2 className="display text-3xl">Features</h2>
+              <ul className="mt-4 space-y-3 text-lg">
                 {project.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5 text-muted">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <li key={feature} className="flex gap-3">
+                    <span aria-hidden="true" className="mt-[0.8em] h-[2px] w-4 shrink-0 bg-lamp" />
                     {feature}
                   </li>
                 ))}
               </ul>
             </section>
           )}
-        </Reveal>
+        </div>
 
         {(project.github || project.demo) && (
-          <Reveal delay={0.26} className="mt-12 flex flex-wrap gap-4 border-t border-border pt-8">
-            {project.github && (
-              <LinkButton href={project.github} variant="secondary">
-                <GithubIcon className="h-4 w-4" />
-                View on GitHub
-              </LinkButton>
-            )}
+          <div className="mt-14 flex flex-wrap gap-3 border-t border-foam/30 pt-8">
             {project.demo && (
-              <LinkButton href={project.demo} variant="primary">
-                Live Demo
-              </LinkButton>
+              <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn btn-main">
+                Open live site
+                <ArrowUpRightIcon className="h-4 w-4" />
+              </a>
             )}
-          </Reveal>
+            {project.github && (
+              <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+                <GithubIcon className="h-4 w-4" />
+                View code
+              </a>
+            )}
+          </div>
         )}
-      </Container>
+      </div>
     </article>
   );
 }

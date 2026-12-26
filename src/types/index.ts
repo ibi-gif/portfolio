@@ -15,6 +15,8 @@ export interface Project {
   features?: string[];
   github?: string;
   demo?: string;
+  /** Screenshot path under /public, e.g. "/images/projects/rag-system.png". */
+  image?: string;
   featured: boolean;
   accent: "violet" | "cyan" | "amber";
 }

@@ -1,21 +1,18 @@
-import { LinkButton } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[70svh] items-center py-28">
-      <Container className="text-center">
-        <p className="font-mono text-sm uppercase tracking-[0.3em] text-accent">404</p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
-          Page not found
-        </h1>
-        <p className="mx-auto mt-4 max-w-md text-muted">
+    <section className="section flex min-h-[80svh] items-center">
+      <div className="wrap text-center">
+        <p className="display text-[clamp(6rem,4rem+10vw,14rem)]">404</p>
+        <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Page not found</h1>
+        <p className="mx-auto mt-3 max-w-md">
           The page you&apos;re looking for doesn&apos;t exist or has moved.
         </p>
-        <div className="mt-8 flex justify-center">
-          <LinkButton href="/">Back to Home</LinkButton>
-        </div>
-      </Container>
+        <Link href="/" className="btn btn-main mt-8">
+          Back to home
+        </Link>
+      </div>
     </section>
   );
 }

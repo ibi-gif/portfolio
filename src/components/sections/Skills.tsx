@@ -1,87 +1,69 @@
 "use client";
 
-import { StaggerGroup, staggerItem } from "@/components/animations/Reveal";
-import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { skillGroups } from "@/data/skills";
-import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import {
-  Bot,
-  Code2,
-  Database,
-  Megaphone,
-  ShoppingBag,
-  Terminal,
-  Workflow,
-} from "lucide-react";
+import { useInView } from "@/hooks/useInView";
+import type { CSSProperties } from "react";
 
-const CATEGORY_ICONS: Record<string, React.ElementType> = {
-  Programming: Terminal,
-  Frontend: Code2,
-  Backend: Database,
-  "AI & Data": Bot,
-  Automation: Workflow,
-  "E-commerce": ShoppingBag,
-  "Digital Marketing": Megaphone,
-};
-
-const SPAN_CLASSES = [
-  "sm:col-span-2",
-  "sm:col-span-1",
-  "sm:col-span-1",
-  "sm:col-span-2",
-  "sm:col-span-1",
-  "sm:col-span-1",
-  "sm:col-span-2",
+/** Container colours, cycled across the skill groups: [paint, label ink]. */
+const PAINT: [string, string][] = [
+  ["#86e0d8", "#071a3d"],
+  ["#ffca3a", "#071a3d"],
+  ["#eef3f6", "#071a3d"],
+  ["#d9472f", "#ffffff"],
+  ["#2563d9", "#ffffff"],
+  ["#1f8584", "#ffffff"],
+  ["#86e0d8", "#071a3d"],
+  ["#ffca3a", "#071a3d"],
 ];
 
 export function Skills() {
+  const [yardRef, inView] = useInView<HTMLDivElement>("0px 0px -10% 0px");
+
   return (
-    <section id="skills" className="relative py-28 sm:py-36">
-      <Container>
-        <SectionHeading
-          eyebrow="Capabilities"
-          title="Skills & Tech Stack"
-          description="Grouped by domain — from core programming to the business tools I use to ship real products."
-        />
+    <section id="skills" className="section" aria-labelledby="skills-title">
+      <div className="wrap">
+        <h2 id="skills-title" className="display section-title">
+          Skills
+        </h2>
 
-        <StaggerGroup className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {skillGroups.map((group, i) => {
-            const Icon = CATEGORY_ICONS[group.category] ?? Code2;
+        <div ref={yardRef} className={`yard mt-24 ${inView ? "is-in" : ""}`}>
+          {skillGroups.map((group, s) => {
+            const [c, ink] = PAINT[s % PAINT.length];
             return (
-              <motion.div
-                key={group.category}
-                variants={staggerItem}
-                className={cn(
-                  "group relative overflow-hidden rounded-2xl border border-border bg-surface/60 p-6 transition-colors hover:border-accent/40",
-                  SPAN_CLASSES[i % SPAN_CLASSES.length]
-                )}
-              >
-                <div className="mb-5 flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-strong bg-surface-elevated text-accent transition-transform duration-300 group-hover:scale-110">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.1em] text-foreground">
-                    {group.category}
-                  </h3>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {group.skills.map((skill) => (
-                    <span
+              <div key={group.category} className="stack">
+                <ul aria-label={group.category}>
+                  {group.skills.map((skill, i) => (
+                    <li
                       key={skill}
-                      className="rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-sm text-muted transition-all duration-300 hover:border-accent hover:text-foreground"
+                      className="box"
+                      style={
+                        {
+                          "--c": c,
+                          "--ink": ink,
+                          "--s": s,
+                          "--b": group.skills.length - 1 - i,
+                        } as CSSProperties
+                      }
                     >
-                      {skill}
-                    </span>
+                      <div>
+                        <span className="face face-top" />
+                        <span className="face face-side face-left" />
+                        <span className="face face-side face-right" />
+                        <span className="face face-front">
+                          <b>{skill}</b>
+                        </span>
+                      </div>
+                    </li>
                   ))}
-                </div>
-              </motion.div>
+                </ul>
+                <p className="text-center">
+                  <span className="yard-tag">{group.category}</span>
+                </p>
+              </div>
             );
           })}
-        </StaggerGroup>
-      </Container>
+        </div>
+      </div>
     </section>
   );
 }

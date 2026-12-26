@@ -30,17 +30,21 @@ src/
     api/contact/         Contact form API route
     sitemap.ts, robots.ts
   components/
-    sections/            One component per homepage section (Hero, About, ...)
-    layout/               Navbar, Footer, global Chrome (preloader, cursor, etc.)
-    animations/            Reusable animation primitives (Reveal, TextReveal, ...)
-    ui/                    Buttons, badges, cards, icons
+    sections/            One component per homepage section (Hero, About, Skills,
+                         Projects, Experience, Education, Contact)
+    layout/               Navbar and Footer
+    scene/                 The scroll-driven sky/sea background (WebGL) and the
+                           look of each section's scene (scenes.ts)
+    ui/                    Icons
+  hooks/                 Small scroll and in-view helpers
   data/                  <-- EDIT YOUR CONTENT HERE
     portfolio.ts          Name, positioning, bio, links, SEO copy
     experience.ts          Work experience timeline
     projects.ts             Featured projects
     skills.ts                Skills grouped by category
     education.ts              Education + certifications
-    services.ts                 "What I Do" services + process steps
+    services.ts                 Services + process steps (kept for later; not shown
+                                on the current one-page design)
   types/                 Shared TypeScript interfaces for the data above
 public/
   images/profile/        Portrait photo(s)
@@ -101,17 +105,19 @@ A case-study page is generated automatically at `/projects/your-project-slug` �
 ## 7. How to add project screenshots
 
 1. Drop the image into `public/images/projects/your-project.png` (or `.jpg`/`.webp`).
-2. Reference it from the project's card/detail view by extending the `Project` type (`src/types/index.ts`) with an `image` field and rendering it with `next/image` in `ProjectCard.tsx` / `app/projects/[slug]/page.tsx` — the components currently use an abstract icon-based visual since no screenshots were provided yet.
+2. Add `image: "/images/projects/your-project.png"` to that project in `src/data/projects.ts`.
+
+The screenshot then replaces the drawn "Illustration" preview on the homepage and on the project's detail page. Use a 16:10 image (for example 1280×800) so it fills the frame.
 
 ## 8. How to replace your profile picture
 
-The hero uses a background-removed cutout — `public/images/profile/ibrahim-portrait-cutout.png` (a transparent PNG) — not the original photo, so the portrait floats directly over the page background instead of sitting in a bordered frame.
+The hero uses a background-removed, upper-body cutout — `public/images/profile/ibrahim-hero-cutout.png` (a transparent PNG cropped from `ibrahim-portrait-cutout.png`) — so the portrait stands in front of the sea between the two halves of your name.
 
 To swap in a new photo:
 
 1. Replace `public/images/profile/ibrahim-portrait.jpg` with your new photo (same filename).
-2. Generate a new cutout from it (any background remover works — e.g. [remove.bg](https://remove.bg), Photoshop, or a local tool) and save it as `public/images/profile/ibrahim-portrait-cutout.png`, replacing the existing file.
-3. If the new cutout's pixel dimensions differ noticeably from 541×1136, update the `aspect-[541/1136]` class in `src/components/sections/Hero.tsx` to match your new image's width/height so it doesn't stretch.
+2. Generate a new cutout from it (any background remover works — e.g. [remove.bg](https://remove.bg), Photoshop, or a local tool), crop it to head and upper body, and save it as `public/images/profile/ibrahim-hero-cutout.png`.
+3. Update `width` and `height` on the `<Image>` in `src/components/sections/Hero.tsx` to the new file's pixel size (currently 541×749).
 
 ## 9. How to replace your CV / resume
 

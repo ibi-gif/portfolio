@@ -31,6 +31,9 @@ export const profile = {
     "My background isn't purely academic. Alongside my degree, I've spent several years hands-on with e-commerce operations and digital marketing — running paid campaigns, building storefronts, and optimizing how real businesses acquire customers online.",
     "That combination means I don't just build technically sound systems — I build them with an understanding of the business problem underneath: who the user is, what they're trying to do, and what actually moves the needle.",
   ],
+  /** One-paragraph version of the story above, shown in the About section. */
+  aboutSummary:
+    "I'm a final-year BS Artificial Intelligence student at SZABIST University, and alongside my degree I've spent several years hands-on with e-commerce and digital marketing at Astore.pk. I build RAG systems, LLM applications, automations and full-stack web apps with Python and React, and I bring an operator's understanding of the business to the same work.",
   differentiator:
     "I combine technical AI and full-stack development skills with several years of practical e-commerce and digital marketing experience — so I design and build products with both an engineer's precision and an operator's understanding of the business behind them.",
   resumeUrl: "/resume/Ibrahim-Javed-Abbasi-CV.pdf",

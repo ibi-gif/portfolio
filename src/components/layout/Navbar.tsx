@@ -1,174 +1,131 @@
 "use client";
 
-import { Magnetic } from "@/components/animations/MagneticButton";
 import { profile } from "@/data/portfolio";
-import { useActiveSection } from "@/hooks/useActiveSection";
-import { cn } from "@/lib/utils";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { Download, Menu, X } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const NAV_ITEMS = [
-  { label: "Home", id: "home" },
-  { label: "About", id: "about" },
-  { label: "Experience", id: "experience" },
-  { label: "Projects", id: "projects" },
-  { label: "Skills", id: "skills" },
-  { label: "Education", id: "education" },
-  { label: "Contact", id: "contact" },
-];
+const LINKS = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+const shortName = `${profile.firstName} ${profile.name.split(" ").slice(-1)[0]}`;
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const { scrollY } = useScroll();
-  const activeSection = useActiveSection(NAV_ITEMS.map((item) => item.id));
+  const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 24);
-  });
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const probe = window.innerHeight * 0.4;
+      let current = "";
+      for (const { id } of LINKS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= probe) current = id;
+      }
+      setActive(current);
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+    };
+  }, []);
 
-  const handleNavClick = (id: string) => {
-    setMobileOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-          scrolled
-            ? "border-b border-border bg-background/80 backdrop-blur-lg"
-            : "border-b border-transparent bg-transparent"
-        )}
+      <a
+        href="#main"
+        className="btn btn-main fixed left-2 top-2 z-[60] -translate-y-20 focus:translate-y-0"
       >
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-8">
-          <Link
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("home");
-            }}
-            className="font-mono text-sm font-medium tracking-wider text-foreground"
-            data-cursor-hover
-          >
-            IJA<span className="text-accent">.</span>
-          </Link>
-
-          <ul className="hidden items-center gap-1 lg:flex">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <button
-                  onClick={() => handleNavClick(item.id)}
-                  data-cursor-hover
-                  className={cn(
-                    "relative rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                    activeSection === item.id
-                      ? "text-foreground"
-                      : "text-muted hover:text-foreground"
-                  )}
-                >
-                  {activeSection === item.id && (
-                    <motion.span
-                      layoutId="nav-active"
-                      className="absolute inset-0 rounded-full bg-surface-elevated"
-                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative">{item.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <div className="hidden items-center gap-3 lg:flex">
-            <Magnetic>
+        Skip to content
+      </a>
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div className="nav-veil" />
+        <div className="relative z-10 flex items-center justify-between px-[clamp(1.25rem,5vw,5rem)] py-3">
+          <a href="/#home" className="display py-2 text-lg">
+            {shortName}
+          </a>
+          <nav aria-label="Main" className="hidden gap-7 lg:flex">
+            {LINKS.map(({ id, label }) => (
               <a
-                href={profile.resumeUrl}
-                download
-                data-cursor-hover
-                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-accent hover:text-white"
+                key={id}
+                href={`/#${id}`}
+                className="nav-link"
+                aria-current={active === id ? "true" : undefined}
               >
-                <Download className="h-3.5 w-3.5" />
-                Resume
+                {label}
               </a>
-            </Magnetic>
-          </div>
-
+            ))}
+          </nav>
           <button
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-foreground lg:hidden"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
+            type="button"
+            className="-mr-2 min-h-11 px-2 font-semibold lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen(true)}
           >
-            <Menu className="h-4 w-4" />
+            Menu
           </button>
-        </nav>
+        </div>
       </header>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-background lg:hidden"
-          >
-            <div className="flex h-16 items-center justify-between px-6">
-              <span className="font-mono text-sm font-medium tracking-wider text-foreground">
-                IJA<span className="text-accent">.</span>
-              </span>
-              <button
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-foreground"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <motion.ul
-              className="flex flex-col gap-2 px-6 pt-8"
-              initial="hidden"
-              animate="visible"
-              variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
+      {open && (
+        <div
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-0 z-[70] flex flex-col bg-harbour/95 px-[clamp(1.25rem,5vw,5rem)] py-3 backdrop-blur-lg lg:hidden"
+        >
+          <div className="flex items-center justify-between">
+            <span className="display py-2 text-lg">{shortName}</span>
+            <button
+              type="button"
+              className="-mr-2 min-h-11 px-2 font-semibold"
+              onClick={() => setOpen(false)}
+              autoFocus
             >
-              {NAV_ITEMS.map((item) => (
-                <motion.li
-                  key={item.id}
-                  variants={{
-                    hidden: { opacity: 0, y: 20 },
-                    visible: { opacity: 1, y: 0 },
-                  }}
-                >
-                  <button
-                    onClick={() => handleNavClick(item.id)}
-                    className={cn(
-                      "w-full py-3 text-left text-3xl font-semibold tracking-tight transition-colors",
-                      activeSection === item.id ? "text-accent" : "text-foreground"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                </motion.li>
-              ))}
-              <motion.li
-                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                className="pt-6"
+              Close
+            </button>
+          </div>
+          <nav aria-label="Mobile" className="mt-10 flex flex-col gap-2">
+            {LINKS.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`/#${id}`}
+                onClick={() => setOpen(false)}
+                className="display py-2 text-5xl"
+                aria-current={active === id ? "true" : undefined}
               >
-                <a
-                  href={profile.resumeUrl}
-                  download
-                  className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Download Resume
-                </a>
-              </motion.li>
-            </motion.ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <span className={active === id ? "text-lamp" : undefined}>{label}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
     </>
   );
 }
